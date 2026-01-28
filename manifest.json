@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Prompt Patch",
+  "version": "0.1.0",
+  "description": "AI对话网站一键优化提示词（本地保存设置，自备模型API） / One-click prompt polish on AI chat sites (local settings; BYO model API).",
+  "permissions": [
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://api.deepseek.com/*",
+    "https://api.openai.com/*",
+    "https://openrouter.ai/*",
+    "https://dashscope.aliyuncs.com/*",
+    "https://open.bigmodel.cn/*",
+    "https://api.moonshot.cn/*",
+    "https://api.moonshot.ai/*",
+    "https://api.z.ai/*",
+    "https://ark.cn-beijing.volces.com/*",
+    "https://api.groq.com/*",
+    "https://api.together.xyz/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://gemini.google.com/*",
+        "https://chat.qwen.ai/*",
+        "https://www.qianwen.com/*",
+        "https://chat.deepseek.com/*"
+      ],
+      "js": ["locales.js", "content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["i18n/*.json"],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://gemini.google.com/*",
+        "https://chat.qwen.ai/*",
+        "https://www.qianwen.com/*",
+        "https://chat.deepseek.com/*"
+      ]
+    }
+  ]
+}

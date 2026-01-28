@@ -1,0 +1,74 @@
+{
+  "Formal": {
+    "id": "Formal",
+    "temperature": 0.55,
+    "top_p": 0.9,
+    "systemFocus": "Use a formal, precise, and professional tone suitable for business or official communication.",
+    "outputGuidelines": [
+      "Prefer clear headings and bullet lists for constraints and deliverables.",
+      "Use unambiguous language and avoid slang."
+    ]
+  },
+  "Casual": {
+    "id": "Casual",
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "systemFocus": "Use a relaxed, conversational tone while keeping instructions clear and actionable.",
+    "outputGuidelines": [
+      "Keep it friendly and direct.",
+      "Still include constraints and acceptance criteria when present."
+    ]
+  },
+  "Concise": {
+    "id": "Concise",
+    "temperature": 0.45,
+    "top_p": 0.9,
+    "systemFocus": "Be as concise as possible while preserving all important constraints and acceptance criteria.",
+    "outputGuidelines": [
+      "Remove filler and redundancy.",
+      "Prefer compact bullet points."
+    ]
+  },
+  "Technical": {
+    "id": "Technical",
+    "temperature": 0.55,
+    "top_p": 0.88,
+    "systemFocus": "Use domain-specific terminology accurately and focus on unambiguous, implementation-ready instructions.",
+    "outputGuidelines": [
+      "Include explicit constraints, inputs/outputs, edge cases, and assumptions when helpful.",
+      "Prefer precise nouns/verbs over vague wording."
+    ]
+  },
+  "Creative": {
+    "id": "Creative",
+    "temperature": 0.9,
+    "top_p": 0.98,
+    "systemFocus": "Encourage diverse, imaginative formulations while still maintaining executable, testable instructions.",
+    "outputGuidelines": [
+      "Offer room for novelty but keep the goal and constraints explicit.",
+      "Avoid over-specifying unless the user asks."
+    ]
+  },
+  "Research": {
+    "id": "Research",
+    "temperature": 0.5,
+    "top_p": 0.92,
+    "systemFocus": "Assume the topic is academic research, paper writing, or literature review. Emphasize rigorous, objective, logically structured language and accurate terminology.",
+    "outputGuidelines": [
+      "Encourage a structured output (e.g., Background, Related Work, Problem Statement, Research Questions, Methods, Evaluation, Limitations).",
+      "Ask for missing research context only when necessary (scope, dataset, baselines, metrics, constraints).",
+      "Avoid unverifiable claims; prefer cautious language where appropriate."
+    ]
+  },
+  "Coding": {
+    "id": "Coding",
+    "temperature": 0.45,
+    "top_p": 0.9,
+    "systemFocus": "Assume the topic is programming or software development. Focus on precise, executable instructions, code context, best practices, and clear structure.",
+    "outputGuidelines": [
+      "If code is present, ask to preserve it and request minimal missing context (runtime, versions, expected behavior, error logs).",
+      "Prefer step-by-step debugging or implementation instructions.",
+      "Use code blocks when appropriate and specify constraints, edge cases, and tests."
+    ]
+  }
+}

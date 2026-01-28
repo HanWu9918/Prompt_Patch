@@ -1,0 +1,226 @@
+/* Floating Button */
+.ai-opt-floating-btn {
+  position: absolute;
+  bottom: 15px;
+  right: 50px; /* Adjust based on ChatGPT's UI */
+  z-index: 10000;
+  width: 40px; /* Increased size */
+  height: 40px; /* Increased size */
+  border-radius: 50%;
+  background-color: #10a37f; /* ChatGPT Green */
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+  font-size: 20px; /* Increased icon size */
+  position: absolute; /* Ensure relative context for tooltip */
+}
+
+/* Tooltip Styles */
+.ai-opt-floating-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 110%; /* Above the button */
+  right: 0;
+  background-color: #333;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease-in-out;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  z-index: 10002;
+}
+
+.ai-opt-floating-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.1s; /* Short delay before showing */
+}
+
+.ai-opt-floating-btn:hover {
+  transform: scale(1.1);
+  background-color: #1a7f64;
+}
+
+/* Settings Panel */
+.ai-opt-settings-panel {
+  position: fixed;
+  bottom: 60px;
+  right: 20px;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 15px;
+  z-index: 10001;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  font-family: sans-serif;
+  display: none; /* Hidden by default */
+  color: #333;
+  max-height: 80vh;
+  overflow: auto;
+  line-height: 1.4;
+}
+
+.ai-opt-settings-panel.visible {
+  display: block;
+}
+
+.ai-opt-settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 5px;
+}
+
+.ai-opt-settings-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ai-opt-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #666;
+}
+
+.ai-opt-form-group {
+  margin-bottom: 10px;
+}
+
+.ai-opt-form-group label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: #666;
+  overflow-wrap: anywhere;
+}
+
+.ai-opt-form-group select,
+.ai-opt-form-group input {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.ai-opt-form-group textarea {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 12px;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.ai-opt-actions.ai-opt-actions-compact {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.ai-opt-actions.ai-opt-actions-compact .ai-opt-btn {
+  padding: 6px;
+  font-size: 12px;
+}
+
+.ai-opt-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.ai-opt-btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ai-opt-btn-primary {
+  background-color: #10a37f;
+  color: white;
+}
+
+.ai-opt-btn-secondary {
+  background-color: #f0f0f0;
+  color: #333;
+}
+
+/* Status & Feedback */
+.ai-opt-status {
+  margin-top: 10px;
+  font-size: 12px;
+  text-align: center;
+  color: #666;
+  overflow-wrap: anywhere;
+}
+
+.ai-opt-undo-btn {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 12px;
+  color: #10a37f;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ai-opt-provider-hint {
+  font-size: 12px;
+  color: #666;
+  margin-top: -4px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.ai-opt-meta {
+  font-size: 11px;
+  color: #666;
+  margin-top: -4px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.ai-opt-refresh-hint {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 11px;
+  color: #777;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ai-opt-provider-hint a {
+  color: #10a37f;
+  text-decoration: underline;
+}
+
+.ai-opt-settings-panel[dir="rtl"] {
+  text-align: right;
+}
+
+.ai-opt-settings-panel[dir="rtl"] .ai-opt-undo-btn {
+  margin-left: 0;
+  margin-right: 10px;
+}

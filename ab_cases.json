@@ -1,0 +1,44 @@
+[
+  {
+    "id": "mix_zh_en_product",
+    "language": "Auto",
+    "style": "Formal",
+    "text": "我想让你帮我写一个更好的 prompt：目标是让 LLM 帮我做竞品分析。Product: Notion AI vs Microsoft Copilot。要求输出：对比维度、优势劣势、适用场景、定价、风险。要有表格 + 结论。"
+  },
+  {
+    "id": "single_en_from_zh",
+    "language": "English",
+    "style": "Concise",
+    "text": "请把下面需求变成一个英文 prompt：我需要一个Chrome extension，在chatgpt.com页面上加一个按钮，点击后把输入框文字发给后端API优化，再回填到输入框。注意：不要记录用户API Key。"
+  },
+  {
+    "id": "ja_request",
+    "language": "Japanese",
+    "style": "Formal",
+    "text": "以下の要件を満たすプロンプトに最適化してください：私は留学生で、研究計画書を書いています。テーマはロボティクス。背景、関連研究、研究課題、方法、評価指標、想定リスクの構成で出して。"
+  },
+  {
+    "id": "research_cn",
+    "language": "Chinese",
+    "style": "Research",
+    "text": "帮我把这个想法变成科研写作提示词：研究主题：基于事件相机的SLAM。我要写一段related work和problem statement，并提出2-3个research questions。要求逻辑严谨、术语准确。"
+  },
+  {
+    "id": "coding_debug",
+    "language": "Auto",
+    "style": "Coding",
+    "text": "My React component keeps re-rendering infinitely. 下面是代码：\n\nfunction App(){\n  const [count,setCount]=useState(0)\n  useEffect(()=>{ setCount(count+1) })\n  return <div>{count}</div>\n}\n\n请帮我优化成一个能让LLM快速定位问题并给出修复方案的prompt。"
+  },
+  {
+    "id": "creative_story",
+    "language": "English",
+    "style": "Creative",
+    "text": "Write a prompt for generating a short sci-fi story. I want a twist ending, minimal exposition, and the main character is an AI stuck in a museum."
+  },
+  {
+    "id": "technical_spec",
+    "language": "Auto",
+    "style": "Technical",
+    "text": "Design an API for uploading large files with resumable uploads. Provide endpoints, auth, chunking strategy, and error handling. Include examples."
+  }
+]

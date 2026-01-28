@@ -1,0 +1,11 @@
+# OS junk
+.DS_Store
+
+# Packaged artifacts
+*.crx
+*.zip
+*.pem
+
+# Local-only docs (intentionally not tracked)
+/docs_local/
+
