@@ -3,6 +3,9 @@
   <p>
     One-click prompt polishing on AI chat sites (local settings; BYO model API).
   </p>
+  <p>
+    <a href="https://youtu.be/EfhiYl2j7LU">▶ YouTube Demo</a>
+  </p>
 
   <p>
     English
@@ -232,5 +235,4 @@ Issues and PRs are welcome:
 <!-- License -->
 ## :warning: License
 
-This repo currently does not include a LICENSE file. Add an appropriate license before distributing it as open source.
-
+MIT License. See `LICENSE`.
