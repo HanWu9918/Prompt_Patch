@@ -1,0 +1,50 @@
+# Prompt Patch
+
+AI チャットサイト向けのワンクリック・プロンプト最適化（設定はローカル保存／モデル API は自前）。
+
+メイン README に戻る: [`README.md`](../README.md)
+
+## 概要
+
+Prompt Patch は Chrome 拡張（Manifest V3）です。対応する AI チャットサイトの入力欄付近に「フローティングボタン + 設定パネル」を注入します。「Optimize」を押すと、現在の下書きプロンプトを設定したプロバイダ（DeepSeek / OpenAI 互換 / Gemini / Anthropic / … または Custom）に送信し、最適化されたプロンプトを入力欄へ書き戻します（Undo 付き）。
+
+> 拡張自体にモデルは含まれません。API Key（または自分の endpoint）を設定してください。
+
+## 対応サイト
+
+`manifest.json` の `content_scripts.matches` に基づきます：
+
+- `chatgpt.com`
+- `perplexity.ai`
+- `gemini.google.com`
+- `chat.qwen.ai` / `qianwen.com`
+- `chat.deepseek.com`
+
+## アーキテクチャ
+
+- `content.js`: 入力欄検出、UI 注入、テキスト読書き、background へのメッセージ送信。
+- `background.js`: system prompt 生成、API 呼び出し、レスポンス解析、`chrome.storage.local` に設定/履歴保存。
+- `locales.js` + `i18n/*.json`: UI の多言語化（アラビア語の RTL 対応）。
+
+## インストール（Load unpacked）
+
+1. `chrome://extensions/`（または `edge://extensions/`）を開く
+2. Developer mode を有効化
+3. 「Load unpacked」をクリック
+4. リポジトリのルートフォルダ（`manifest.json` がある）を選択
+
+## Custom provider（任意）
+
+`custom` を選択：
+
+- `Endpoint URL`: あなたの API
+- `Headers JSON` / `Body JSON`: `{{apiKey}}`、`{{systemPrompt}}`、`{{userText}}`、`{{messages}}` などのテンプレート変数をサポート
+- `Response Path`: JSON からテキスト抽出（例: `choices.0.message.content`）
+
+> 注意: 実行時の host permissions は `manifest.json` の `optional_host_permissions` に宣言されたドメインに対してのみ要求できます。独自ドメインが未登録の場合は `https://example.com/*` のようなルールを追加し、拡張を再読み込みしてください。
+
+## プライバシー
+
+- 設定（API Key を含む）は `chrome.storage.local` にローカル保存されます。
+- 最適化時に、入力テキストは選択したプロバイダへ送信されます。
+- 拡張は独自サーバーを運用しません。

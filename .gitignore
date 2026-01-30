@@ -9,3 +9,9 @@
 # Local-only docs (intentionally not tracked)
 /docs_local/
 
+# Local utility scripts (intentionally not tracked)
+/scripts/generate_icons.py
+/scripts/generate_icon_variants.py
+
+# Local icon experiments (keep only active icons in /icons tracked)
+/icons/_variants/
