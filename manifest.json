@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Prompt Patch",
+  "name": "Prompt Patch - AI Prompt Optimizer",
   "version": "0.1.0",
-  "description": "AI对话网站一键优化提示词（本地保存设置，自备模型API） / One-click prompt polish on AI chat sites (local settings; BYO model API).",
+  "description": "One-click prompt polish on AI chat sites, support chatgpt, gemini, perplexity, deepseek. 一键优化你的提示词，提升AI回复质量。",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",

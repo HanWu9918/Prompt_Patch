@@ -63,7 +63,7 @@ Prompt Patch is a **Chrome Extension (Manifest V3)**. It injects a floating butt
 
 ### :globe_with_meridians: Supported sites
 
-Defined by `manifest.json` `content_scripts.matches`:
+Defined by [`manifest.json`](manifest.json) `content_scripts.matches`:
 
 - `chatgpt.com`
 - `perplexity.ai`
@@ -74,18 +74,18 @@ Defined by `manifest.json` `content_scripts.matches`:
 ### :dart: Key features
 
 - **One-click Optimize**: read input → call model → write back to input
-- **Undo**: restore the original text after optimization (see `STATE.originalText` in `content.js`)
+- **Undo**: restore the original text after optimization (see `STATE.originalText` in [`content.js`](content.js))
 - **Multiple providers**: DeepSeek / OpenAI / OpenRouter / Aliyun Bailian / Zhipu / Kimi / Doubao / Groq / Together / Gemini / Anthropic / Custom
-- **Model list refresh**: some providers can refresh via `/models` (see `FETCH_MODELS` in `background.js`)
-- **Style templates**: Formal/Casual/Concise/Technical/Creative/Research/Coding (see `style_config.json`, affects system prompt + temperature/top_p)
-- **Language policy**: output language selection (including `auto`) + mixed-language handling (see `buildLanguageInstruction` in `background.js`)
-- **“Writing habit mirroring”**: summarize recent drafts (markdown/list/tone, etc.) and use it as extra instruction (see `summarizeUserVoice`/`buildVoiceInstruction`)
-- **UI i18n**: UI strings loaded from `i18n/*.json`, supports RTL (Arabic) (see `locales.js`)
-- **On-demand domain permissions**: `optional_host_permissions` + runtime `chrome.permissions.request()` (see `ensureHostAccessForUrl` in `background.js`)
+- **Model list refresh**: some providers can refresh via `/models` (see `FETCH_MODELS` in [`background.js`](background.js))
+- **Style templates**: Formal/Casual/Concise/Technical/Creative/Research/Coding (see [`style_config.json`](style_config.json), affects system prompt + temperature/top_p)
+- **Language policy**: output language selection (including `auto`) + mixed-language handling (see `buildLanguageInstruction` in [`background.js`](background.js))
+- **“Writing habit mirroring”**: summarize recent drafts (markdown/list/tone, etc.) and use it as extra instruction (see `summarizeUserVoice`/`buildVoiceInstruction` in [`background.js`](background.js))
+- **UI i18n**: UI strings loaded from [`i18n/`](i18n) (`i18n/*.json`), supports RTL (Arabic) (see [`locales.js`](locales.js))
+- **On-demand domain permissions**: `optional_host_permissions` + runtime `chrome.permissions.request()` (see `ensureHostAccessForUrl` in [`background.js`](background.js))
 
 ### :space_invader: Tech stack
 
-- **Chrome Extension (MV3)**: `background.js` (service worker) + `content.js` (content script)
+- **Chrome Extension (MV3)**: [`background.js`](background.js) (service worker) + [`content.js`](content.js) (content script)
 - **Vanilla JS + CSS**: no build tooling; load unpacked directly
 - **Chrome APIs**:
   - `chrome.runtime.sendMessage/onMessage` (content ↔ background)
@@ -94,7 +94,7 @@ Defined by `manifest.json` `content_scripts.matches`:
 
 ### :gear: Core architecture & data flow
 
-#### 1) Page side: input detection + UI injection (`content.js`)
+#### 1) Page side: input detection + UI injection ([`content.js`](content.js))
 
 - Watches DOM changes via `MutationObserver`, then uses `SITE_SELECTORS` + `scoreCandidate()` to find the “most likely chat input” element
 - Injects near that element:
@@ -105,12 +105,12 @@ Defined by `manifest.json` `content_scripts.matches`:
   - asks the background worker to optimize via `chrome.runtime.sendMessage({ type: 'OPTIMIZE_PROMPT', ... })`
   - writes the response back via `setText()` and dispatches `beforeinput/input/change` events for both textarea and contenteditable
 
-#### 2) Background side: build system prompt + call providers (`background.js`)
+#### 2) Background side: build system prompt + call providers ([`background.js`](background.js))
 
 The main entry is `chrome.runtime.onMessage`. When it receives `OPTIMIZE_PROMPT`:
 
 1. parse/fill the profile (supports multiple profiles; migrates from legacy `apiKey+model`)
-2. load `style_config.json` for style parameters and templates
+2. load [`style_config.json`](style_config.json) for style parameters and templates
 3. build a language policy (including mixed-language handling)
 4. infer the user’s writing habits from `promptHistory` (lists/headings/tone, etc.)
 5. assemble the system prompt (strict: only output the optimized prompt, no explanation)
@@ -119,7 +119,7 @@ The main entry is `chrome.runtime.onMessage`. When it receives `OPTIMIZE_PROMPT`
    - Gemini: `models/{model}:generateContent?key=...`
    - Anthropic: `/v1/messages` + `x-api-key` + `anthropic-version`
    - Custom: build headers/body from “JSON templates” and extract via `responsePath`
-7. return the optimized text to `content.js`, and append the draft to `promptHistory` (keeps up to 20 items)
+7. return the optimized text to [`content.js`](content.js), and append the draft to `promptHistory` (keeps up to 20 items)
 
 You can read the overall flow as:
 
@@ -131,14 +131,14 @@ Page input  <-setText-  content.js  <-response-  background.js  <-fetch-  Provid
 
 ### :file_folder: Project structure
 
-- `manifest.json`: MV3 config, injected sites, scripts and assets
-- `content.js`: input detection, UI injection, config read/write, optimize requests, write-back, Undo
-- `background.js`: message handling, config/profiles, system prompt, provider calls, model fetching, history
-- `locales.js`: UI language selection, loads `i18n/*.json`, provides `t()` and RTL support
-- `i18n/*.json`: UI translations
-- `style_config.json`: style templates (systemFocus/guidelines/temperature/top_p)
-- `styles.css`: floating button and panel styles
-- `ab_eval.js` / `ab_cases.json`: A/B evaluation script (dev-only; does not affect the extension)
+- [`manifest.json`](manifest.json): MV3 config, injected sites, scripts and assets
+- [`content.js`](content.js): input detection, UI injection, config read/write, optimize requests, write-back, Undo
+- [`background.js`](background.js): message handling, config/profiles, system prompt, provider calls, model fetching, history
+- [`locales.js`](locales.js): UI language selection, loads [`i18n/`](i18n) (`i18n/*.json`), provides `t()` and RTL support
+- [`i18n/`](i18n): UI translations (`i18n/*.json`)
+- [`style_config.json`](style_config.json): style templates (systemFocus/guidelines/temperature/top_p)
+- [`styles.css`](styles.css): floating button and panel styles
+- [`ab_eval.js`](ab_eval.js) / [`ab_cases.json`](ab_cases.json): A/B evaluation script (dev-only; does not affect the extension)
 
 <!-- Getting Started -->
 ## :toolbox: Getting started
@@ -155,7 +155,7 @@ Page input  <-setText-  content.js  <-response-  background.js  <-fetch-  Provid
    - Edge: `edge://extensions/`
 2. Enable “Developer mode”
 3. Click “Load unpacked”
-4. Select the repo root folder (the folder that contains `manifest.json`)
+4. Select the repo root folder (the folder that contains [`manifest.json`](manifest.json))
 
 ### :eyes: First use
 
@@ -175,17 +175,17 @@ When the provider is set to `custom`, you can use this extension as a front-end 
 - `Body JSON`: supports `{{messages}}` (array) or string templates (e.g. `{{userText}}`, `{{systemPrompt}}`, `{{temperature}}`)
 - `Response Path`: path to extract text from the JSON response (e.g. `choices.0.message.content`)
 
-> Note: runtime host permissions can only be requested for domains declared in `manifest.json` `optional_host_permissions`. If your domain is not listed, add a rule like `https://example.com/*` and reload the extension.
+> Note: runtime host permissions can only be requested for domains declared in [`manifest.json`](manifest.json) `optional_host_permissions`. If your domain is not listed, add a rule like `https://example.com/*` and reload the extension.
 
 <!-- Development -->
 ## :hammer_and_wrench: Development & debugging
 
-- `content.js` logs: open DevTools on the target website (page console)
-- `background.js` logs: go to the extension’s Service Worker in the extensions page and click “Inspect”
+- [`content.js`](content.js) logs: open DevTools on the target website (page console)
+- [`background.js`](background.js) logs: go to the extension’s Service Worker in the extensions page and click “Inspect”
 
 ### :test_tube: A/B evaluation script
 
-This project includes `ab_eval.js` (Node.js) to compare different system prompt strategies (dev-only):
+This project includes [`ab_eval.js`](ab_eval.js) (Node.js) to compare different system prompt strategies (dev-only):
 
 ```bash
 # Example only: requires Node.js on your machine, plus a DeepSeek API key
@@ -201,7 +201,7 @@ Optional environment variables:
 ## :grey_question: FAQ
 
 - **The button doesn’t show up**
-  + Refresh the page. If the site’s DOM changed significantly, `SITE_SELECTORS` may need updates (see `content.js`).
+  + Refresh the page. If the site’s DOM changed significantly, `SITE_SELECTORS` may need updates (see [`content.js`](content.js)).
 
 - **It says “API domain permission not granted”**
   + This extension requests host permissions on demand. Click “Allow” in the browser prompt, or grant the domain manually in extension settings.
@@ -228,11 +228,11 @@ Optional environment variables:
 
 Issues and PRs are welcome:
 
-- New site support (update `manifest.json` + `SITE_SELECTORS`)
-- New providers/models (improve `PROVIDERS`/`callProvider` in `background.js`)
-- i18n improvements (`i18n/*.json`)
+- New site support (update [`manifest.json`](manifest.json) + `SITE_SELECTORS`)
+- New providers/models (improve `PROVIDERS`/`callProvider` in [`background.js`](background.js))
+- i18n improvements ([`i18n/`](i18n) `i18n/*.json`)
 
 <!-- License -->
 ## :warning: License
 
-MIT License. See `LICENSE`.
+MIT License. See [`LICENSE`](LICENSE).
