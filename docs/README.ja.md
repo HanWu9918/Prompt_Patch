@@ -1,20 +1,72 @@
-# Prompt Patch
+<div align="center">
+  <h1>Prompt Patch</h1>
+  <p>
+    AIチャットサイト向けのワンクリックプロンプト改善。
+  </p>
+  <p>
+    <a href="https://youtu.be/EfhiYl2j7LU">▶ YouTube デモ</a>
+  </p>
+  <p>
+    <a href="https://chromewebstore.google.com/detail/dfggjoimpbaindcocnacfdbkfhepfklh?utm_source=item-share-cb">Chrome Web Store</a>
+  </p>
 
-AI チャットサイト向けのワンクリック・プロンプト最適化（設定はローカル保存／モデル API は自前）。
+  <p>
+    <a href="../README.md">English</a>
+    <span> · </span>
+    <a href="README.zh-Hans.md">简体中文</a>
+    <span> · </span>
+    <a href="README.zh-Hant.md">繁體中文</a>
+    <span> · </span>
+    <a href="README.es.md">Español</a>
+    <span> · </span>
+    <a href="README.fr.md">Français</a>
+    <span> · </span>
+    <a href="README.de.md">Deutsch</a>
+    <span> · </span>
+    <a href="README.pt.md">Português</a>
+    <span> · </span>
+    <a href="README.ru.md">Русский</a>
+    <span> · </span>
+    日本語
+    <span> · </span>
+    <a href="README.ar.md">العربية</a>
+  </p>
+</div>
 
-デモ: `https://youtu.be/EfhiYl2j7LU`
+<br />
 
-メイン README に戻る: [`README.md`](../README.md)
 
-## 概要
+## 目次
 
-Prompt Patch は Chrome 拡張（Manifest V3）です。対応する AI チャットサイトの入力欄付近に「フローティングボタン + 設定パネル」を注入します。「Optimize」を押すと、現在の下書きプロンプトを設定したプロバイダ（DeepSeek / OpenAI 互換 / Gemini / Anthropic / … または Custom）に送信し、最適化されたプロンプトを入力欄へ書き戻します（Undo 付き）。
+- [目次](#目次)
+- [:star2: プロジェクトについて](#star2-プロジェクトについて)
+  - [:globe_with_meridians: 対応サイト](#globe_with_meridians-対応サイト)
+  - [:dart: 主な機能](#dart-主な機能)
+  - [:space_invader: 技術スタック](#space_invader-技術スタック)
+  - [:gear: コアアーキテクチャとデータフロー](#gear-コアアーキテクチャとデータフロー)
+  - [:file_folder: プロジェクト構成](#file_folder-プロジェクト構成)
+- [:toolbox: はじめに](#toolbox-はじめに)
+  - [:bangbang: 前提条件](#bangbang-前提条件)
+  - [:shopping_cart: インストール（Chrome Web Store）](#shopping_cart-インストールchrome-web-store)
+  - [:gear: インストール（Load unpacked）](#gear-インストールload-unpacked)
+  - [:eyes: 初回利用](#eyes-初回利用)
+- [:hammer_and_wrench: 開発とデバッグ](#hammer_and_wrench-開発とデバッグ)
+  - [:test_tube: A/B 評価スクリプト](#test_tube-ab-評価スクリプト)
+- [:lock: セキュリティとプライバシー](#lock-セキュリティとプライバシー)
+- [:compass: ロードマップ](#compass-ロードマップ)
+- [:wave: コントリビュート](#wave-コントリビュート)
+- [:warning: ライセンス](#warning-ライセンス)
 
-> 拡張自体にモデルは含まれません。API Key（または自分の endpoint）を設定してください。
+<!-- About the Project -->
+## :star2: プロジェクトについて
 
-## 対応サイト
+Prompt Patch は **Chrome Extension (Manifest V3)** です。対応する AI チャットサイトの入力欄近くにフローティングボタンと設定パネルを注入します。「Optimize」をクリックすると、編集中のプロンプトを設定したモデル API（DeepSeek / OpenAI-compatible / Gemini / Anthropic / … または Custom）に送信し、「最適化されたプロンプト」を入力欄に書き戻します。さらにワンクリックの Undo で元のテキストに戻せます。
 
-[`manifest.json`](../manifest.json) の `content_scripts.matches` に基づきます：
+> 拡張機能自体はモデルを提供しません。API キー（または独自 endpoint）を用意し、パネルで設定してください。
+
+### :globe_with_meridians: 対応サイト
+
+[`manifest.json`](../manifest.json) の `content_scripts.matches` で定義されています：
 
 - `chatgpt.com`
 - `perplexity.ai`
@@ -22,56 +74,122 @@ Prompt Patch は Chrome 拡張（Manifest V3）です。対応する AI チャ�
 - `chat.qwen.ai` / `qianwen.com`
 - `chat.deepseek.com`
 
-## アーキテクチャ
+### :dart: 主な機能
 
-- [`content.js`](../content.js): 入力欄検出、UI 注入、テキスト読書き、background へのメッセージ送信。
-- [`background.js`](../background.js): system prompt 生成、API 呼び出し、レスポンス解析、`chrome.storage.local` に設定/履歴保存。
-- [`locales.js`](../locales.js) + [`i18n/`](../i18n)（`i18n/*.json`）: UI の多言語化（アラビア語の RTL 対応）。
+- **ワンクリック Optimize**：入力を読み取る → モデルを呼び出す → 入力欄へ書き戻す
+- **Undo**：最適化後に元のテキストへ戻す（[`content.js`](../content.js) の `STATE.originalText` を参照）
+- **複数 providers**：DeepSeek / OpenAI / OpenRouter / Aliyun Bailian / Zhipu / Kimi / Doubao / Groq / Together / Gemini / Anthropic / Custom
+- **スタイルテンプレート**：Formal/Casual/Concise/Technical/Creative/Research/Coding（[`style_config.json`](../style_config.json) を参照、system prompt + temperature/top_p に影響）
+- **言語ポリシー**：出力言語の選択（`auto` を含む）+ 混在言語の扱い（[`background.js`](../background.js) の `buildLanguageInstruction` を参照）
 
-## 主な機能
+### :space_invader: 技術スタック
 
-- **ワンクリック最適化**: 入力を読む → モデル呼び出し → 入力欄へ書き戻し
-- **Undo**: 最適化後に元のテキストへ戻す（[`content.js`](../content.js) の `STATE.originalText`）
-- **複数プロバイダ対応**: DeepSeek / OpenAI / OpenRouter / Aliyun Bailian / Zhipu / Kimi / Doubao / Groq / Together / Gemini / Anthropic / Custom
-- **モデル一覧の更新**: 一部プロバイダは `/models` を取得可能（[`background.js`](../background.js) の `FETCH_MODELS`）
-- **スタイルテンプレート**: Formal/Casual/Concise/Technical/Creative/Research/Coding（[`style_config.json`](../style_config.json)、system prompt + temperature/top_p に影響）
-- **言語ポリシー**: 出力言語（`auto` 含む）+ 混在言語の扱い（[`background.js`](../background.js) の `buildLanguageInstruction`）
-- **「書き方のミラーリング」**: 直近の下書きから傾向（見出し/箇条書き/トーン等）を推定して追加指示に利用（[`background.js`](../background.js) の `summarizeUserVoice` / `buildVoiceInstruction`）
-- **UI i18n**: [`i18n/`](../i18n)（`i18n/*.json`）から文言を読み込み、RTL（アラビア語）にも対応（[`locales.js`](../locales.js)）
-- **必要時のみドメイン権限**: `optional_host_permissions` + 実行時 `chrome.permissions.request()`（[`background.js`](../background.js) の `ensureHostAccessForUrl`）
+- **Chrome Extension (MV3)**：[`background.js`](../background.js)（service worker）+ [`content.js`](../content.js)（content script）
+- **Vanilla JS + CSS**：ビルドツールなし、Load unpacked で直接読み込み
+- **Chrome APIs**：
+  - `chrome.runtime.sendMessage/onMessage`（content ↔ background）
+  - `chrome.storage.local`（ローカル設定/履歴の保存）
+  - `chrome.permissions`（実行時ホスト権限）
 
-## インストール（Load unpacked）
+### :gear: コアアーキテクチャとデータフロー
 
-1. `chrome://extensions/`（または `edge://extensions/`）を開く
-2. Developer mode を有効化
-3. 「Load unpacked」をクリック
-4. リポジトリのルートフォルダ（[`manifest.json`](../manifest.json) がある）を選択
+全体として、Prompt Patch は2つのパートで構成されています：
 
-## 初回利用
+- **ページ側**（[`content.js`](../content.js)）：アクティブなチャット入力欄を検出し、フローティングボタンと設定パネルを注入。プロンプトの読み書きを行い、ワンクリック Undo をサポート。
+- **バックグラウンド側**（[`background.js`](../background.js)）：`OPTIMIZE_PROMPT` を受信し、system prompt（スタイル + 言語ポリシー）を構築、選択した provider API を呼び出して最適化済みプロンプトをページへ返す。
 
-1. 対応サイトを開く（例: `https://chatgpt.com/`）
-2. 入力欄付近の ✨ ボタンをクリックして設定パネルを開く
-3. プロバイダ、API Key、モデルを設定（必要なら “Refresh models”）
-4. 出力言語（`auto` / English / Chinese, etc.）とスタイル（Formal/Concise/...）を選択
-5. 入力欄にプロンプトを書いて “Optimize”
-6. ステータスバーの Undo で元に戻す
+### :file_folder: プロジェクト構成
 
-## Custom provider（任意）
+- [`manifest.json`](../manifest.json)：MV3 設定、注入サイト、スクリプトとアセット
+- [`content.js`](../content.js)：入力検出、UI 注入、設定の読み書き、最適化リクエスト、書き戻し、Undo
+- [`background.js`](../background.js)：メッセージ処理、設定/profiles、system prompt、provider 呼び出し、モデル取得、履歴
+- [`locales.js`](../locales.js)：UI 言語の選択、[`i18n/`](../i18n)（`i18n/*.json`）の読み込み、`t()` と RTL サポート
+- [`i18n/`](../i18n)：UI 翻訳（`i18n/*.json`）
+- [`style_config.json`](../style_config.json)：スタイルテンプレート（systemFocus/guidelines/temperature/top_p）
+- [`styles.css`](../styles.css)：フローティングボタンとパネルのスタイル
+- [`ab_eval.js`](../ab_eval.js) / [`ab_cases.json`](../ab_cases.json)：A/B 評価スクリプト（開発用。拡張の動作には影響しません）
 
-`custom` を選択：
+<!-- Getting Started -->
+## :toolbox: はじめに
 
-- `Endpoint URL`: あなたの API
-- `Headers JSON` / `Body JSON`: `{{apiKey}}`、`{{systemPrompt}}`、`{{userText}}`、`{{messages}}` などのテンプレート変数をサポート
-- `Response Path`: JSON からテキスト抽出（例: `choices.0.message.content`）
+### :bangbang: 前提条件
 
-> 注意: 実行時の host permissions は [`manifest.json`](../manifest.json) の `optional_host_permissions` に宣言されたドメインに対してのみ要求できます。独自ドメインが未登録の場合は `https://example.com/*` のようなルールを追加し、拡張を再読み込みしてください。
+- Manifest V3 をサポートする Chrome / Edge / その他 Chromium 系ブラウザ
+- 利用可能な provider の API key（または独自 endpoint）
 
-## プライバシー
+### :shopping_cart: インストール（Chrome Web Store）
 
-- 設定（API Key を含む）は `chrome.storage.local` にローカル保存されます。
-- 最適化時に、入力テキスト + system prompt が選択した第三者プロバイダへ送信されます。
-- 拡張は独自サーバーを運用しません。
+1. Chrome Web Store の掲載ページを開く：  
+   https://chromewebstore.google.com/detail/dfggjoimpbaindcocnacfdbkfhepfklh?utm_source=item-share-cb
+2. 「Add to Chrome」をクリック
+3. もしくは Chrome Web Store で「Prompt Patch」を検索してインストール
 
-## ライセンス
+### :gear: インストール（Load unpacked）
 
-MIT License. [`LICENSE`](../LICENSE) を参照してください。
+1. このリポジトリをローカルにクローンまたはダウンロード  
+2. 拡張機能の管理ページを開く：
+   - Chrome：`chrome://extensions/`
+   - Edge：`edge://extensions/`
+3. 「Developer mode」を有効化
+4. 「Load unpacked」をクリック
+5. リポジトリのルートフォルダ（[`manifest.json`](../manifest.json) を含むフォルダ）を選択
+
+### :eyes: 初回利用
+
+1. 対応サイトを開く（例：`https://chatgpt.com/`）
+2. 入力欄近くの ✨ フローティングボタンをクリックして設定パネルを開く
+3. provider を選択し、API key とモデルを入力（「Refresh models」をクリック可）
+4. 出力言語（`auto` / English / Chinese など）とスタイル（Formal/Concise/...）を選択
+5. 入力欄にプロンプトを作成し、「Optimize」をクリック
+6. 最適化されたプロンプトが書き戻される。ステータスバーの Undo をクリックすると元に戻せる
+
+<!-- Development -->
+## :hammer_and_wrench: 開発とデバッグ
+
+- [`content.js`](../content.js) のログ：対象サイトで DevTools を開く（ページコンソール）
+- [`background.js`](../background.js) のログ：拡張機能ページで Service Worker を開き「Inspect」をクリック
+
+### :test_tube: A/B 評価スクリプト
+
+このプロジェクトには、異なる system prompt 戦略を比較するための [`ab_eval.js`](../ab_eval.js)（Node.js）が含まれています（開発用のみ）：
+
+```bash
+# 例：Node.js と DeepSeek API key が必要
+export DEEPSEEK_API_KEY="..."
+node ab_eval.js
+```
+
+任意の環境変数：
+- `DEEPSEEK_MODEL`（既定：`deepseek-chat`）
+- `AB_CASES`（既定：`./ab_cases.json`）
+
+<!-- Privacy -->
+## :lock: セキュリティとプライバシー
+
+- 設定（API keys / provider / モデルなど）は `chrome.storage.local` に保存されます（ローカルブラウザのみ）。
+- 最適化時に、拡張機能は入力テキスト + system prompt を選択したサードパーティ provider に送信します。
+- 拡張機能は独自サーバーを運用せず、データを積極的にアップロードしませんが、providers は各自のポリシーに従って処理します。
+
+<!-- Roadmap -->
+## :compass: ロードマップ
+
+* [x] `icons` の追加とリリース素材の改善（スクリーンショット/プライバシーポリシーリンク）
+* [x] Chrome Web Store で公開
+* [ ] サイト対応の拡張（より多くのチャットサイト + より堅牢な入力検出）
+* [ ] さらに細かな出力制御（長さ/構造の好み/原文保持の戦略）
+* [ ] Microsoft Edge Add-ons で公開
+* [ ] Firefox と Safari の対応を検討
+
+<!-- Contributing -->
+## :wave: コントリビュート
+
+Issue と PR は歓迎です：
+
+- 新しいサイト対応（[`manifest.json`](../manifest.json) + `SITE_SELECTORS` を更新）
+- 新しい providers/モデル（[`background.js`](../background.js) の `PROVIDERS`/`callProvider` を改善）
+- i18n 改善（[`i18n/`](../i18n) `i18n/*.json`）
+
+<!-- License -->
+## :warning: ライセンス
+
+MIT License. [`LICENSE`](../LICENSE) を参照。

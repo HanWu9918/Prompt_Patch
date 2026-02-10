@@ -1,20 +1,72 @@
-# Prompt Patch
+<div align="center">
+  <h1>Prompt Patch</h1>
+  <p>
+    AI 對話網站一鍵優化提示詞。
+  </p>
+  <p>
+    <a href="https://youtu.be/EfhiYl2j7LU">▶ YouTube 示範</a>
+  </p>
+  <p>
+    <a href="https://chromewebstore.google.com/detail/dfggjoimpbaindcocnacfdbkfhepfklh?utm_source=item-share-cb">Chrome Web Store</a>
+  </p>
 
-AI 對話網站一鍵優化提示詞（本機保存設定，自備模型 API）。
+  <p>
+    <a href="../README.md">English</a>
+    <span> · </span>
+    <a href="README.zh-Hans.md">简体中文</a>
+    <span> · </span>
+    繁體中文
+    <span> · </span>
+    <a href="README.es.md">Español</a>
+    <span> · </span>
+    <a href="README.fr.md">Français</a>
+    <span> · </span>
+    <a href="README.de.md">Deutsch</a>
+    <span> · </span>
+    <a href="README.pt.md">Português</a>
+    <span> · </span>
+    <a href="README.ru.md">Русский</a>
+    <span> · </span>
+    <a href="README.ja.md">日本語</a>
+    <span> · </span>
+    <a href="README.ar.md">العربية</a>
+  </p>
+</div>
 
-示範影片：`https://youtu.be/EfhiYl2j7LU`
+<br />
 
-返回主 README：[`README.md`](../README.md)
 
-## 專案是什麼
+## 目錄
 
-Prompt Patch 是一個 Chrome Extension（Manifest V3）。它會在支援的 AI 對話網站輸入框附近注入「懸浮按鈕 + 設定面板」。你點擊「優化」後，擴充功能會把目前輸入框的提示詞草稿送到你設定的模型服務商（DeepSeek / OpenAI 相容 / Gemini / Anthropic / … 或自訂），並把回傳的「優化版提示詞」寫回輸入框，同時提供一鍵撤銷（Undo）。
+- [目錄](#目錄)
+- [:star2: 關於專案](#star2-關於專案)
+  - [:globe_with_meridians: 支援網站](#globe_with_meridians-支援網站)
+  - [:dart: 核心特色](#dart-核心特色)
+  - [:space_invader: 技術棧](#space_invader-技術棧)
+  - [:gear: 核心架構與資料流](#gear-核心架構與資料流)
+  - [:file_folder: 專案結構](#file_folder-專案結構)
+- [:toolbox: 快速開始](#toolbox-快速開始)
+  - [:bangbang: 先決條件](#bangbang-先決條件)
+  - [:shopping_cart: 安裝（Chrome Web Store）](#shopping_cart-安裝chrome-web-store)
+  - [:gear: 安裝（Load unpacked）](#gear-安裝load-unpacked)
+  - [:eyes: 首次使用](#eyes-首次使用)
+- [:hammer_and_wrench: 開發與除錯](#hammer_and_wrench-開發與除錯)
+  - [:test_tube: A/B 評測腳本](#test_tube-ab-評測腳本)
+- [:lock: 安全與隱私](#lock-安全與隱私)
+- [:compass: 路線圖](#compass-路線圖)
+- [:wave: 參與貢獻](#wave-參與貢獻)
+- [:warning: 授權條款](#warning-授權條款)
 
-> 擴充功能本身不提供模型能力；你需要自行準備 API Key（或自訂端點）。
+<!-- About the Project -->
+## :star2: 關於專案
 
-## 支援網站
+Prompt Patch 是一個 **Chrome Extension (Manifest V3)**。它會在支援的 AI 對話網站輸入框附近注入浮動按鈕與設定面板。點擊「Optimize」後，會把你正在編輯的提示詞送到你設定的模型 API（DeepSeek / OpenAI 相容 / Gemini / Anthropic / … 或自訂），再把「優化後的提示詞」寫回輸入框，並支援一鍵 Undo 還原原文。
 
-由 [`manifest.json`](../manifest.json) 的 `content_scripts.matches` 決定：
+> 擴充本身不提供模型。你需要自備 API Key（或自訂 endpoint），並在面板中設定。
+
+### :globe_with_meridians: 支援網站
+
+由 [`manifest.json`](../manifest.json) 的 `content_scripts.matches` 定義：
 
 - `chatgpt.com`
 - `perplexity.ai`
@@ -22,68 +74,122 @@ Prompt Patch 是一個 Chrome Extension（Manifest V3）。它會在支援的 AI
 - `chat.qwen.ai` / `qianwen.com`
 - `chat.deepseek.com`
 
-## 核心架構
+### :dart: 核心特色
 
-- **內容腳本**（[`content.js`](../content.js)）：定位輸入框、注入 UI、讀寫文字、向背景發送請求。
-- **背景 Service Worker**（[`background.js`](../background.js)）：組裝 system prompt、呼叫 API、解析回應、把設定/歷史存到 `chrome.storage.local`。
-- **i18n**（[`locales.js`](../locales.js) + [`i18n/`](../i18n) `i18n/*.json`）：UI 多語系，阿拉伯語 RTL 支援。
-
-## 核心特性
-
-- **一鍵優化**：讀取輸入框內容 → 呼叫模型 → 寫回輸入框
-- **撤銷（Undo）**：優化後可恢復原始文字（見 [`content.js`](../content.js) 的 `STATE.originalText`）
-- **多 Provider 支援**：DeepSeek / OpenAI / OpenRouter / 阿里百鍊 / 智譜 / Kimi / 豆包 / Groq / Together / Gemini / Anthropic / Custom
-- **模型列表刷新**：部分 Provider 支援從 `/models` 自動刷新（見 [`background.js`](../background.js) 的 `FETCH_MODELS`）
+- **一鍵 Optimize**：讀取輸入 → 呼叫模型 → 寫回輸入
+- **Undo**：優化後還原原文（見 [`content.js`](../content.js) 的 `STATE.originalText`）
+- **多 Provider**：DeepSeek / OpenAI / OpenRouter / Aliyun Bailian / Zhipu / Kimi / Doubao / Groq / Together / Gemini / Anthropic / Custom
 - **風格模板**：Formal/Casual/Concise/Technical/Creative/Research/Coding（見 [`style_config.json`](../style_config.json)，影響 system prompt + temperature/top_p）
-- **語言策略**：支援輸出語言（含 `auto`）+ 混合語言處理（見 [`background.js`](../background.js) 的 `buildLanguageInstruction`）
-- **「寫作習慣鏡像」**：彙總最近草稿（列表/標題/語氣等）作為附加指令（見 [`background.js`](../background.js) 的 `summarizeUserVoice` / `buildVoiceInstruction`）
-- **UI 多語（i18n）**：UI 文案來自 [`i18n/`](../i18n)（`i18n/*.json`），包含 RTL（阿拉伯語）（見 [`locales.js`](../locales.js)）
-- **按需網域權限**：`optional_host_permissions` + 執行階段 `chrome.permissions.request()`（見 [`background.js`](../background.js) 的 `ensureHostAccessForUrl`）
+- **語言策略**：輸出語言選擇（含 `auto`）+ 混合語言處理（見 [`background.js`](../background.js) 的 `buildLanguageInstruction`）
 
-## 優化流程（資料流）
+### :space_invader: 技術棧
 
-1. [`content.js`](../content.js) 讀取輸入框文字。
-2. 以 `chrome.runtime.sendMessage` 向 [`background.js`](../background.js) 發送 `OPTIMIZE_PROMPT`。
-3. [`background.js`](../background.js)：
-   - 讀取 [`style_config.json`](../style_config.json)（temperature/top_p 與風格指引），
-   - 建立語言策略（含混合語言處理），
-   - 依 `promptHistory` 估計使用者寫作習慣（列表/標題/語氣等）並做「鏡像」，
-   - 透過 `callProvider()` 呼叫服務商，
-   - 回傳優化後文字並寫入歷史。
-4. [`content.js`](../content.js) 寫回頁面輸入框並提供 Undo。
+- **Chrome Extension (MV3)**：[`background.js`](../background.js)（service worker）+ [`content.js`](../content.js)（content script）
+- **Vanilla JS + CSS**：無建置工具；直接 Load unpacked
+- **Chrome APIs**：
+  - `chrome.runtime.sendMessage/onMessage`（content ↔ background）
+  - `chrome.storage.local`（本機設定/歷史紀錄儲存）
+  - `chrome.permissions`（執行時 host 權限）
 
-## 安裝（本機載入）
+### :gear: 核心架構與資料流
 
-1. 開啟 `chrome://extensions/`（或 `edge://extensions/`）
-2. 啟用開發者模式
-3. 點選「載入未封裝項目（Load unpacked）」
-4. 選取專案根目錄（包含 [`manifest.json`](../manifest.json)）
+整體上，Prompt Patch 有兩個部分：
 
-## 首次使用
+- **頁面側**（[`content.js`](../content.js)）：偵測當前對話輸入框，注入浮動按鈕與設定面板，讀寫提示詞文字，並支援一鍵 Undo。
+- **背景側**（[`background.js`](../background.js)）：接收 `OPTIMIZE_PROMPT`，建立 system prompt（風格 + 語言策略），呼叫所選 provider API，並把優化後的提示詞回傳頁面。
 
-1. 開啟任意支援的網站（例如 `https://chatgpt.com/`）
-2. 在輸入框附近看到 ✨ 懸浮按鈕後點擊，打開設定面板
-3. 選擇 Provider，填寫 API Key 與 Model（可點 “Refresh models”）
-4. 選擇輸出語言（`auto` / English / Chinese 等）與風格（Formal/Concise/...）
-5. 在輸入框寫提示詞草稿，點擊 “Optimize”
-6. 需要還原時，點擊狀態列的 Undo
+### :file_folder: 專案結構
 
-## 自訂 Provider（可選）
+- [`manifest.json`](../manifest.json)：MV3 設定、注入網站、腳本與資源
+- [`content.js`](../content.js)：輸入偵測、UI 注入、設定讀寫、優化請求、寫回、Undo
+- [`background.js`](../background.js)：訊息處理、設定/profiles、system prompt、provider 呼叫、模型取得、歷史紀錄
+- [`locales.js`](../locales.js)：UI 語言選擇，載入 [`i18n/`](../i18n)（`i18n/*.json`），提供 `t()` 與 RTL 支援
+- [`i18n/`](../i18n)：UI 翻譯（`i18n/*.json`）
+- [`style_config.json`](../style_config.json)：風格模板（systemFocus/guidelines/temperature/top_p）
+- [`styles.css`](../styles.css)：浮動按鈕與面板樣式
+- [`ab_eval.js`](../ab_eval.js) / [`ab_cases.json`](../ab_cases.json)：A/B 評測腳本（僅開發用途，不影響擴充運作）
 
-在面板中選 `custom`：
+<!-- Getting Started -->
+## :toolbox: 快速開始
 
-- `Endpoint URL`：你的 API
-- `Headers JSON` / `Body JSON`：支援模板變數 `{{apiKey}}`、`{{systemPrompt}}`、`{{userText}}`、`{{messages}}`
-- `Response Path`：從 JSON 回應抽取文字（例如 `choices.0.message.content`）
+### :bangbang: 先決條件
 
-> 注意：執行階段的網域授權只能針對 [`manifest.json`](../manifest.json) 的 `optional_host_permissions` 內已宣告的網域。若你的自訂網域不在列表中，需先加入規則（例如 `https://example.com/*`）並重新載入擴充功能。
+- 支援 Manifest V3 的 Chrome / Edge / 其他 Chromium 瀏覽器
+- 可用的模型服務商 API Key（或你自己的自訂 endpoint）
 
-## 隱私
+### :shopping_cart: 安裝（Chrome Web Store）
 
-- 設定（含 API Key）保存在 `chrome.storage.local`（僅本機瀏覽器）。
-- 優化時會把「輸入框文本 + system prompt」傳送到你選擇的第三方服務商。
-- 擴充功能不自建伺服器。
+1. 開啟 Chrome Web Store 頁面：  
+   https://chromewebstore.google.com/detail/dfggjoimpbaindcocnacfdbkfhepfklh?utm_source=item-share-cb
+2. 點擊「Add to Chrome」
+3. 或在 Chrome Web Store 搜尋「Prompt Patch」並安裝
 
-## 授權
+### :gear: 安裝（Load unpacked）
 
-MIT License. 參見 [`LICENSE`](../LICENSE)。
+1. 將此 repo 下載或複製到本機  
+2. 開啟擴充功能管理頁面：
+   - Chrome：`chrome://extensions/`
+   - Edge：`edge://extensions/`
+3. 啟用「開發人員模式」
+4. 點擊「Load unpacked」
+5. 選擇 repo 根目錄（包含 [`manifest.json`](../manifest.json) 的資料夾）
+
+### :eyes: 首次使用
+
+1. 開啟支援的網站（例如 `https://chatgpt.com/`）
+2. 點擊輸入框附近的 ✨ 浮動按鈕，開啟設定面板
+3. 選擇 provider，填入 API key 與模型（可點擊「Refresh models」）
+4. 選擇輸出語言（`auto` / English / 中文等）與風格（Formal/Concise/...）
+5. 在輸入框中撰寫提示詞，點擊「Optimize」
+6. 優化後的提示詞會寫回輸入框；點擊狀態列中的 Undo 可還原原文
+
+<!-- Development -->
+## :hammer_and_wrench: 開發與除錯
+
+- [`content.js`](../content.js) 日誌：在目標網站開啟 DevTools（頁面主控台）
+- [`background.js`](../background.js) 日誌：在擴充管理頁找到本擴充的 Service Worker，點擊「Inspect」
+
+### :test_tube: A/B 評測腳本
+
+本專案包含 [`ab_eval.js`](../ab_eval.js)（Node.js），用於比較不同 system prompt 策略（僅開發用途）：
+
+```bash
+# 範例：需要本機有 Node.js，並準備好 DeepSeek API Key
+export DEEPSEEK_API_KEY="..."
+node ab_eval.js
+```
+
+可選環境變數：
+- `DEEPSEEK_MODEL`（預設：`deepseek-chat`）
+- `AB_CASES`（預設：`./ab_cases.json`）
+
+<!-- Privacy -->
+## :lock: 安全與隱私
+
+- 設定（API keys / provider / model 等）儲存在 `chrome.storage.local`（僅本機瀏覽器）。
+- 優化時，擴充會將輸入文字 + system prompt 傳送到你選擇的第三方 provider。
+- 擴充不會運行自有伺服器或主動上傳資料，但 providers 會依其政策處理你的請求。
+
+<!-- Roadmap -->
+## :compass: 路線圖
+
+* [x] 新增 `icons` 並改善發布素材（截圖/隱私政策連結）
+* [x] 發布到 Chrome Web Store
+* [ ] 擴充網站支援（更多聊天網站 + 更穩健的輸入框偵測）
+* [ ] 更細緻的輸出控制（長度/結構偏好/保留原文策略）
+* [ ] 發布到 Microsoft Edge Add-ons
+* [ ] 探索 Firefox 與 Safari 支援
+
+<!-- Contributing -->
+## :wave: 參與貢獻
+
+歡迎提交 Issue 與 PR：
+
+- 新增網站支援（更新 [`manifest.json`](../manifest.json) + `SITE_SELECTORS`）
+- 新增 provider/模型（改進 [`background.js`](../background.js) 的 `PROVIDERS`/`callProvider`）
+- i18n 改進（[`i18n/`](../i18n) `i18n/*.json`）
+
+<!-- License -->
+## :warning: 授權條款
+
+MIT License。詳見 [`LICENSE`](../LICENSE)。
