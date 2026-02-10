@@ -1,10 +1,13 @@
 <div align="center">
   <h1>Prompt Patch</h1>
   <p>
-    One-click prompt polishing on AI chat sites (local settings; BYO model API).
+    One-click prompt polishing on AI chat sites .
   </p>
   <p>
     <a href="https://youtu.be/EfhiYl2j7LU">▶ YouTube Demo</a>
+  </p>
+  <p>
+    <a href="https://chromewebstore.google.com/detail/dfggjoimpbaindcocnacfdbkfhepfklh?utm_source=item-share-cb">Chrome Web Store</a>
   </p>
 
   <p>
@@ -32,27 +35,27 @@
 
 <br />
 
-<!-- Table of Contents -->
-# :notebook_with_decorative_cover: Table of Contents
 
-- [About the project](#star2-about-the-project)
-  * [Supported sites](#globe_with_meridians-supported-sites)
-  * [Key features](#dart-key-features)
-  * [Tech stack](#space_invader-tech-stack)
-  * [Core architecture & data flow](#gear-core-architecture--data-flow)
-  * [Project structure](#file_folder-project-structure)
-- [Getting started](#toolbox-getting-started)
-  * [Prerequisites](#bangbang-prerequisites)
-  * [Install (Load unpacked)](#gear-install-load-unpacked)
-  * [First use](#eyes-first-use)
-  * [Optional: custom provider](#wrench-optional-custom-provider)
-- [Development & debugging](#hammer_and_wrench-development--debugging)
-  * [A/B evaluation script](#test_tube-ab-evaluation-script)
-- [FAQ](#grey_question-faq)
-- [Security & privacy](#lock-security--privacy)
-- [Roadmap](#compass-roadmap)
-- [Contributing](#wave-contributing)
-- [License](#warning-license)
+## Table of Contents
+
+- [Table of Contents](#table-of-contents)
+- [:star2: About the project](#star2-about-the-project)
+  - [:globe\_with\_meridians: Supported sites](#globe_with_meridians-supported-sites)
+  - [:dart: Key features](#dart-key-features)
+  - [:space\_invader: Tech stack](#space_invader-tech-stack)
+  - [:gear: Core architecture \& data flow](#gear-core-architecture--data-flow)
+  - [:file\_folder: Project structure](#file_folder-project-structure)
+- [:toolbox: Getting started](#toolbox-getting-started)
+  - [:bangbang: Prerequisites](#bangbang-prerequisites)
+  - [:shopping\_cart: Install (Chrome Web Store)](#shopping_cart-install-chrome-web-store)
+  - [:gear: Install (Load unpacked)](#gear-install-load-unpacked)
+  - [:eyes: First use](#eyes-first-use)
+- [:hammer\_and\_wrench: Development \& debugging](#hammer_and_wrench-development--debugging)
+  - [:test\_tube: A/B evaluation script](#test_tube-ab-evaluation-script)
+- [:lock: Security \& privacy](#lock-security--privacy)
+- [:compass: Roadmap](#compass-roadmap)
+- [:wave: Contributing](#wave-contributing)
+- [:warning: License](#warning-license)
 
 <!-- About the Project -->
 ## :star2: About the project
@@ -76,12 +79,8 @@ Defined by [`manifest.json`](manifest.json) `content_scripts.matches`:
 - **One-click Optimize**: read input → call model → write back to input
 - **Undo**: restore the original text after optimization (see `STATE.originalText` in [`content.js`](content.js))
 - **Multiple providers**: DeepSeek / OpenAI / OpenRouter / Aliyun Bailian / Zhipu / Kimi / Doubao / Groq / Together / Gemini / Anthropic / Custom
-- **Model list refresh**: some providers can refresh via `/models` (see `FETCH_MODELS` in [`background.js`](background.js))
 - **Style templates**: Formal/Casual/Concise/Technical/Creative/Research/Coding (see [`style_config.json`](style_config.json), affects system prompt + temperature/top_p)
 - **Language policy**: output language selection (including `auto`) + mixed-language handling (see `buildLanguageInstruction` in [`background.js`](background.js))
-- **“Writing habit mirroring”**: summarize recent drafts (markdown/list/tone, etc.) and use it as extra instruction (see `summarizeUserVoice`/`buildVoiceInstruction` in [`background.js`](background.js))
-- **UI i18n**: UI strings loaded from [`i18n/`](i18n) (`i18n/*.json`), supports RTL (Arabic) (see [`locales.js`](locales.js))
-- **On-demand domain permissions**: `optional_host_permissions` + runtime `chrome.permissions.request()` (see `ensureHostAccessForUrl` in [`background.js`](background.js))
 
 ### :space_invader: Tech stack
 
@@ -94,40 +93,10 @@ Defined by [`manifest.json`](manifest.json) `content_scripts.matches`:
 
 ### :gear: Core architecture & data flow
 
-#### 1) Page side: input detection + UI injection ([`content.js`](content.js))
+At a high level, Prompt Patch has two parts:
 
-- Watches DOM changes via `MutationObserver`, then uses `SITE_SELECTORS` + `scoreCandidate()` to find the “most likely chat input” element
-- Injects near that element:
-  - Floating button (draggable; dragging disables auto-positioning)
-  - Settings panel (Provider / API key / Base URL / Model / output language / style, etc.)
-- When you click “Optimize”:
-  - reads the original input text
-  - asks the background worker to optimize via `chrome.runtime.sendMessage({ type: 'OPTIMIZE_PROMPT', ... })`
-  - writes the response back via `setText()` and dispatches `beforeinput/input/change` events for both textarea and contenteditable
-
-#### 2) Background side: build system prompt + call providers ([`background.js`](background.js))
-
-The main entry is `chrome.runtime.onMessage`. When it receives `OPTIMIZE_PROMPT`:
-
-1. parse/fill the profile (supports multiple profiles; migrates from legacy `apiKey+model`)
-2. load [`style_config.json`](style_config.json) for style parameters and templates
-3. build a language policy (including mixed-language handling)
-4. infer the user’s writing habits from `promptHistory` (lists/headings/tone, etc.)
-5. assemble the system prompt (strict: only output the optimized prompt, no explanation)
-6. call different providers via `callProvider()`:
-   - OpenAI-compatible: `/chat/completions` + `Authorization: Bearer ...`
-   - Gemini: `models/{model}:generateContent?key=...`
-   - Anthropic: `/v1/messages` + `x-api-key` + `anthropic-version`
-   - Custom: build headers/body from “JSON templates” and extract via `responsePath`
-7. return the optimized text to [`content.js`](content.js), and append the draft to `promptHistory` (keeps up to 20 items)
-
-You can read the overall flow as:
-
-```
-Page input  <-setText-  content.js  <-response-  background.js  <-fetch-  Provider API
-    |                |               |                          |
-    +----read draft---+---sendMessage+----------system prompt----+
-```
+- **Page side** ([`content.js`](content.js)): detects the active chat input, injects the floating button + settings panel, reads/writes prompt text, and supports one-click Undo.
+- **Background side** ([`background.js`](background.js)): receives `OPTIMIZE_PROMPT`, builds the system prompt (style + language policy), calls the selected provider API, and returns the optimized prompt back to the page.
 
 ### :file_folder: Project structure
 
@@ -145,17 +114,25 @@ Page input  <-setText-  content.js  <-response-  background.js  <-fetch-  Provid
 
 ### :bangbang: Prerequisites
 
-- Chrome / Edge (Chromium-based)
+- Chrome / Edge / other Chromium-based browsers that support Manifest V3
 - A working model provider API key (or your own custom endpoint)
+
+### :shopping_cart: Install (Chrome Web Store)
+
+1. Open the Chrome Web Store listing:  
+   https://chromewebstore.google.com/detail/dfggjoimpbaindcocnacfdbkfhepfklh?utm_source=item-share-cb
+2. Click “Add to Chrome”
+3. Alternatively, search “Prompt Patch” in Chrome Web Store and install
 
 ### :gear: Install (Load unpacked)
 
-1. Open the extension management page:
+1. Clone or download this repo to your local machine  
+2. Open the extension management page:
    - Chrome: `chrome://extensions/`
    - Edge: `edge://extensions/`
-2. Enable “Developer mode”
-3. Click “Load unpacked”
-4. Select the repo root folder (the folder that contains [`manifest.json`](manifest.json))
+3. Enable “Developer mode”
+4. Click “Load unpacked”
+5. Select the repo root folder (the folder that contains [`manifest.json`](manifest.json))
 
 ### :eyes: First use
 
@@ -165,17 +142,6 @@ Page input  <-setText-  content.js  <-response-  background.js  <-fetch-  Provid
 4. Choose output language (`auto` / English / Chinese, etc.) and style (Formal/Concise/...)
 5. Draft a prompt in the input box, then click “Optimize”
 6. The optimized prompt is written back into the input; click Undo in the status bar to restore
-
-### :wrench: Optional: custom provider
-
-When the provider is set to `custom`, you can use this extension as a front-end for any “HTTP text rewriter”:
-
-- `Endpoint URL`: your API endpoint
-- `Headers JSON`: supports template variables (e.g. `{"Authorization":"Bearer {{apiKey}}"}`)
-- `Body JSON`: supports `{{messages}}` (array) or string templates (e.g. `{{userText}}`, `{{systemPrompt}}`, `{{temperature}}`)
-- `Response Path`: path to extract text from the JSON response (e.g. `choices.0.message.content`)
-
-> Note: runtime host permissions can only be requested for domains declared in [`manifest.json`](manifest.json) `optional_host_permissions`. If your domain is not listed, add a rule like `https://example.com/*` and reload the extension.
 
 <!-- Development -->
 ## :hammer_and_wrench: Development & debugging
@@ -197,18 +163,6 @@ Optional environment variables:
 - `DEEPSEEK_MODEL` (default: `deepseek-chat`)
 - `AB_CASES` (default: `./ab_cases.json`)
 
-<!-- FAQ -->
-## :grey_question: FAQ
-
-- **The button doesn’t show up**
-  + Refresh the page. If the site’s DOM changed significantly, `SITE_SELECTORS` may need updates (see [`content.js`](content.js)).
-
-- **It says “API domain permission not granted”**
-  + This extension requests host permissions on demand. Click “Allow” in the browser prompt, or grant the domain manually in extension settings.
-
-- **Why use a background service worker instead of calling APIs directly from the page?**
-  + Under MV3, CORS and permission management fits better in the background, and it avoids exposing API keys to page scripts.
-
 <!-- Privacy -->
 ## :lock: Security & privacy
 
@@ -219,9 +173,12 @@ Optional environment variables:
 <!-- Roadmap -->
 ## :compass: Roadmap
 
-* [ ] Add `icons` and improve release assets (screenshots/privacy policy link)
+* [x] Add `icons` and improve release assets (screenshots/privacy policy link)
+* [x] Publish on Chrome Web Store
 * [ ] Expand site support (more chat sites + more robust input detection)
 * [ ] Finer output controls (length/structure preferences/preserve-original strategy)
+* [ ] Publish on Microsoft Edge Add-ons
+* [ ] Explore Firefox & Safari support
 
 <!-- Contributing -->
 ## :wave: Contributing
